@@ -38,7 +38,8 @@ export async function openCheckout(checkout) {
       theme: { color: '#2f8cff' },
       // UPI first, then every other method enabled on the Razorpay account
       // (cards, net banking, wallets, EMI, cardless EMI, Pay Later)
-      config: {
+      // Opens on the mode picked at checkout (prefill.method); otherwise UPI is listed first
+      config: checkout.preferredMethod && checkout.preferredMethod !== 'upi' ? undefined : {
         display: {
           blocks: { upi: { name: 'Pay using UPI', instruments: [{ method: 'upi' }] } },
           sequence: ['block.upi'],

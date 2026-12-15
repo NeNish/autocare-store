@@ -114,7 +114,7 @@ export default function Assistant() {
         aria-controls="assistant-panel"
         data-magnetic="0.2"
         aria-label={open ? 'Hide assistant' : 'Ask AutoCare'}
-        className="glass fixed bottom-4 right-4 z-40 flex h-14 w-14 items-center justify-center gap-3 rounded-full text-ice sm:bottom-5 sm:right-5 sm:w-auto sm:justify-start sm:pl-4 sm:pr-5 transition-colors hover:border-accent/60"
+        className="glass fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center gap-3 rounded-full text-ice lg:bottom-5 sm:right-5 sm:w-auto sm:justify-start sm:pl-4 sm:pr-5 transition-colors hover:border-accent/60"
       >
         <span className="relative grid h-7 w-7 place-items-center rounded-full bg-accent/20">
           <span className="h-2 w-2 rounded-full bg-accent-light" style={{ animation: 'pulse-dot 2.4s ease-in-out infinite' }} />
@@ -128,7 +128,7 @@ export default function Assistant() {
           role="dialog"
           aria-modal="false"
           aria-labelledby="assistant-title"
-          className="glass fixed bottom-24 right-3 z-40 flex h-[min(640px,calc(100svh-120px))] w-[min(420px,calc(100vw-24px))] flex-col overflow-hidden rounded-[26px] bg-carbon/90 animate-rise sm:right-5"
+          className="glass fixed bottom-[calc(9rem+env(safe-area-inset-bottom))] right-3 z-40 flex h-[min(640px,calc(100svh-200px))] lg:bottom-24 w-[min(420px,calc(100vw-24px))] flex-col overflow-hidden rounded-[26px] bg-carbon/90 animate-rise sm:right-5"
         >
           <header className="flex items-center justify-between border-b border-line px-5 py-4">
             <div>

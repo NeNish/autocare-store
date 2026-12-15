@@ -3,6 +3,8 @@ import ProductArt from './ProductArt';
 import AddToCartButton from './AddToCartButton';
 import { formatPrice } from '@/lib/format';
 import CompareButton from './vision/CompareButton';
+import StarRating from './StarRating';
+import WishlistButton from './WishlistButton';
 
 export default function ProductCard({ product, index = 0 }) {
   const outOfStock = product.stock < 1;
@@ -29,13 +31,14 @@ export default function ProductCard({ product, index = 0 }) {
               </span>
             )}
             {outOfStock && (
-              <span className="glass absolute right-5 top-4 rounded-full px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-rose-200">
+              <span className="glass absolute bottom-4 right-4 rounded-full px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-rose-200">
                 Sold out
               </span>
             )}
           </div>
         </div>
       </Link>
+      <WishlistButton product={product} className="absolute right-4 top-4 z-10" />
       <div className="mt-6 flex items-start justify-between gap-6">
         <div className="min-w-0">
           <Link
@@ -44,7 +47,13 @@ export default function ProductCard({ product, index = 0 }) {
           >
             {product.name}
           </Link>
+          <StarRating value={product.ratingAvg || 0} count={product.ratingCount || 0} className="mt-2" />
           <p className="mt-2 font-mono text-[14px] text-ice">{formatPrice(product.price)}</p>
+          {product.purchaseCount > 0 && (
+            <p className="mt-1 text-[12px] text-dim">
+              Bought by {product.purchaseCount} {product.purchaseCount === 1 ? 'customer' : 'customers'}
+            </p>
+          )}
         </div>
         <div className="shrink-0 pt-1">{!outOfStock && <AddToCartButton product={product} compact />}</div>
       </div>

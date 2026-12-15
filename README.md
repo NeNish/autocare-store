@@ -27,6 +27,11 @@ Built on the team's standard stack:
 - **Compare** up to three products side by side (`/compare`)
 - **Interactive 3D product views** (three.js) on product pages and in the homepage chapters
 - **Online payments with Razorpay** (UPI, cards, net banking, wallets): the server prices the order, holds stock during payment, verifies the signature, then confirms and captures with Razorpay. Includes a webhook backup, automatic refunds on cancellation, and release of unpaid orders
+- **Shopper accounts**: profile page, saved delivery addresses (pick one at checkout or add a new one), wishlist / save for later
+- **Reviews & ratings** from verified buyers (star ratings on listings and product pages), **product Q&A** answered by the store or by buyers, admin moderation
+- **Trust and delivery**: "bought by N customers" (real confirmed orders only), estimated delivery dates, optional **express delivery** with a fee, purchase-order style review step at checkout
+- **Payment modes** at checkout: UPI, credit/debit card, net banking, wallets/EMI/Pay Later (Razorpay opens on the chosen method) and cash on delivery
+- **Mobile bottom navigation**: Home, Explore, Cart, Orders, Profile
 - **Cash on delivery** with an optional fee and order limit; marked collected when delivered
 - **Promo codes** (percent or fixed, minimum order, cap, dates, usage limit, once per customer) applied in the bag and checked again on the server
 - **Care kits**: bundles of catalogue products; the product page shows contents and the saving at today's prices
@@ -164,6 +169,12 @@ All responses are JSON. Errors look like `{ "success": false, "message": "...", 
 | GET/POST/PUT/DELETE | `/api/coupons[/:id]` | Admin | Promo codes                                                        |
 | GET    | `/api/reminders/mine`       | Customer | Own reminders; `POST /api/reminders/:id/cancel` to cancel               |
 | GET    | `/api/reminders`            | Admin    | All reminders; `POST /api/reminders/:id/sent` to mark one sent          |
+| GET/POST | `/api/products/:slug/reviews` | Public / buyer | List reviews with rating summary; post or update your review (verified buyers only) |
+| GET/POST | `/api/products/:slug/questions` | Public / customer | List questions; ask one (signed in) |
+| POST   | `/api/questions/:id/answers` | Admin or buyer | Answer a question |
+| GET/PATCH/DELETE | `/api/reviews`, `/api/questions` | Admin | Moderate reviews and questions |
+| GET/POST/PUT/DELETE | `/api/me/addresses[/:id]` | Customer | Saved delivery addresses (max 10) |
+| GET/POST/DELETE | `/api/me/wishlist[/:productId]` | Customer | Wishlist / save for later |
 | POST   | `/api/catalogue/sync`       | Admin    | Adds missing standard products and kits, fills blade sizes (keeps prices and stock) |
 | GET    | `/api/cron/daily`           | Cron     | `Authorization: Bearer CRON_SECRET`: releases unpaid orders, sends due reminders |
 | GET    | `/api/fitments/makes`       | Public   | Makes with verified records                                             |

@@ -6,7 +6,11 @@ import AddToCartButton from '@/components/AddToCartButton';
 import Price from '@/components/lux/Price';
 import ProductViewer from '@/components/vision/ProductViewer';
 import CompareButton from '@/components/vision/CompareButton';
-import { formatPrice, DEFAULT_SETTINGS } from '@/lib/format';
+import StarRating from '@/components/StarRating';
+import WishlistButton from '@/components/WishlistButton';
+import ProductEngagement from '@/components/ProductEngagement';
+import { TruckIcon, BoltIcon } from '@/components/icons';
+import { formatPrice, formatRange, DEFAULT_SETTINGS } from '@/lib/format';
 import { business, siteUrl } from '@/lib/business';
 
 async function getProduct(slug) {
@@ -114,7 +118,7 @@ async function ProductDetail({ params }) {
   if (!product) notFound();
 
   const lowStock = product.stock > 0 && product.stock <= 10;
-  const { settings } = await serverApi('/settings/public').catch(() => ({ settings: DEFAULT_SETTINGS }));
+  const { settings, delivery } = await serverApi('/settings/public').catch(() => ({ settings: DEFAULT_SETTINGS, delivery: null }));
   // Structured data from stored fields only (helps search engines show price and stock)
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -125,6 +129,9 @@ async function ProductDetail({ params }) {
     category: product.type,
     brand: { '@type': 'Brand', name: business.name },
     ...(product.image ? { image: [product.image] } : {}),
+    ...(product.ratingCount
+      ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: product.ratingAvg, reviewCount: product.ratingCount } }
+      : {}),
     offers: {
       '@type': 'Offer',
       url: `${siteUrl}/products/${product.slug}`,
@@ -158,7 +165,17 @@ async function ProductDetail({ params }) {
         <div className="lg:pt-4">
           {product.type && <p className="eyebrow animate-rise [animation-delay:80ms]">{product.type}</p>}
           <h1 className="display chrome-text mt-6 animate-rise text-[clamp(2.6rem,4.8vw,4.6rem)] [animation-delay:160ms]">{product.name}</h1>
-          <div className="mt-10 flex animate-rise items-end gap-6 [animation-delay:240ms]">
+          <div className="mt-5 flex animate-rise flex-wrap items-center gap-x-5 gap-y-2 [animation-delay:200ms]">
+            <a href="#reviews" className="transition-opacity hover:opacity-80">
+              <StarRating value={product.ratingAvg || 0} count={product.ratingCount || 0} size={16} />
+            </a>
+            {product.purchaseCount > 0 && (
+              <p className="text-[13px] text-mute">
+                <span className="text-ice">{product.purchaseCount}</span> {product.purchaseCount === 1 ? 'customer has' : 'customers have'} bought this
+              </p>
+            )}
+          </div>
+          <div className="mt-8 flex animate-rise items-end gap-6 [animation-delay:240ms]">
             <Price value={product.price} className="text-7xl text-ice" />
             <p className="hud pb-2">Inclusive of all taxes</p>
           </div>
@@ -170,11 +187,25 @@ async function ProductDetail({ params }) {
             {product.stock < 1 ? 'Currently unavailable' : lowStock ? `Only ${product.stock} remaining` : 'In stock · ready to ship'}
           </p>
 
-          {product.stock > 0 && (
-            <div className="mt-10 animate-rise [animation-delay:360ms]">
-              <AddToCartButton product={product} />
+          {product.stock > 0 && delivery?.standard && (
+            <div className="mt-8 animate-rise space-y-2 text-[14px] [animation-delay:330ms]">
+              <p className="flex items-center gap-3 text-mute">
+                <TruckIcon className="text-accent-light" />
+                <span>Delivery by <span className="text-frost">{formatRange(delivery.standard)}</span></span>
+              </p>
+              {delivery.express && settings.expressEnabled && (
+                <p className="flex items-center gap-3 text-mute">
+                  <BoltIcon className="text-accent-light" />
+                  <span>Express by <span className="text-frost">{formatRange(delivery.express)}</span> for +{formatPrice(settings.expressFee)}</span>
+                </p>
+              )}
+              <p className="pl-8 text-[12px] text-dim">Order before {settings.cutoffHour > 12 ? `${settings.cutoffHour - 12} pm` : `${settings.cutoffHour} am`} for these dates. Estimates; holidays may add a day.</p>
             </div>
           )}
+          <div className="mt-8 flex animate-rise flex-wrap items-end gap-4 [animation-delay:360ms]">
+            {product.stock > 0 && <AddToCartButton product={product} />}
+            <WishlistButton product={product} variant="button" />
+          </div>
           <div className="mt-6 flex animate-rise flex-wrap items-center gap-3 [animation-delay:420ms]">
             <CompareButton product={product} />
             {sizes && (
@@ -195,12 +226,15 @@ async function ProductDetail({ params }) {
             </div>
             <div className="card p-6">
               <p className="hud text-accent-light">Questions?</p>
-              <p className="mt-3 text-[14px] leading-relaxed text-mute">Ask the care assistant (bottom right) about fit, use or troubleshooting.</p>
+              <p className="mt-3 text-[14px] leading-relaxed text-mute">
+                <a href="#reviews" className="link-tech">Ask other buyers</a>, or the care assistant (bottom right) about fit and use.
+              </p>
             </div>
           </div>
         </div>
       </div>
 
+      <ProductEngagement productKey={product.slug} />
       <Related product={product} />
     </>
   );

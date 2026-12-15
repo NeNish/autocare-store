@@ -1,6 +1,6 @@
 'use client';
 
-// Store settings, coupon code and live server pricing for the bag and checkout
+// Store settings, coupon code and live server pricing for the cart and checkout
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { clientApi } from '@/lib/api';
 import { DEFAULT_SETTINGS, shippingFor } from '@/lib/format';
@@ -10,7 +10,7 @@ let settingsPromise = null;
 function loadSettings() {
   if (!settingsPromise) {
     settingsPromise = clientApi('/settings/public')
-      .then(({ settings }) => (settingsCache = settings))
+      .then(({ settings, delivery }) => (settingsCache = { ...settings, delivery }))
       .catch(() => (settingsCache = DEFAULT_SETTINGS));
   }
   return settingsPromise;
@@ -28,7 +28,7 @@ export function useStoreSettings() {
   return settings || DEFAULT_SETTINGS;
 }
 
-// Coupon code kept for the browser session, shared by the bag and checkout
+// Coupon code kept for the browser session, shared by the cart and checkout
 const KEY = 'autocare-coupon';
 const listeners = new Set();
 const readCode = () => {
@@ -58,10 +58,10 @@ export function useCouponCode() {
   );
 }
 
-// Server quote for the current bag; falls back to a local estimate while loading
-export function useQuote(items, couponCode, paymentMethod = 'online') {
+// Server quote for the current cart; falls back to a local estimate while loading
+export function useQuote(items, couponCode, paymentMethod = 'online', deliveryOption = 'standard') {
   const settings = useStoreSettings();
-  const key = JSON.stringify([items.map((i) => [i.productId, i.quantity]), couponCode, paymentMethod]);
+  const key = JSON.stringify([items.map((i) => [i.productId, i.quantity]), couponCode, paymentMethod, deliveryOption]);
   const [result, setResult] = useState({ key: null, quote: null });
 
   useEffect(() => {
@@ -70,7 +70,7 @@ export function useQuote(items, couponCode, paymentMethod = 'online') {
     const t = setTimeout(() => {
       clientApi('/orders/quote', {
         method: 'POST',
-        body: { items: items.map((i) => ({ product: i.productId, quantity: i.quantity })), couponCode: couponCode || undefined, paymentMethod },
+        body: { items: items.map((i) => ({ product: i.productId, quantity: i.quantity })), couponCode: couponCode || undefined, paymentMethod, deliveryOption },
       })
         .then(({ quote }) => live && setResult({ key, quote }))
         .catch(() => live && setResult({ key, quote: null }));
@@ -83,15 +83,22 @@ export function useQuote(items, couponCode, paymentMethod = 'online') {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
+  // Local estimate while the server quote loads (the server price is always what is charged)
   const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
+  const shipping = items.length ? shippingFor(subtotal, settings) : 0;
+  const expressFee = items.length && deliveryOption === 'express' && settings.expressEnabled ? settings.expressFee || 0 : 0;
+  const codFee = items.length && paymentMethod === 'cod' && settings.codEnabled !== false ? settings.codFee || 0 : 0;
   const estimate = {
     subtotal,
     discount: 0,
-    codFee: 0,
+    codFee,
+    expressFee,
+    deliveryOption: expressFee ? 'express' : 'standard',
+    delivery: settings.delivery || null,
     cod: { available: settings.codEnabled, reason: null, fee: settings.codFee },
     onlineAvailable: settings.paymentsEnabled,
-    shipping: items.length ? shippingFor(subtotal, settings) : 0,
-    total: subtotal + (items.length ? shippingFor(subtotal, settings) : 0),
+    shipping,
+    total: subtotal + shipping + expressFee + codFee,
     coupon: null,
     couponError: null,
     freeShippingFrom: settings.freeShippingFrom,

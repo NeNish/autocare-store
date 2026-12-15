@@ -9,6 +9,8 @@ const SORTS = {
   price_asc: { price: 1 },
   price_desc: { price: -1 },
   name: { name: 1 },
+  rating: { ratingAvg: -1, ratingCount: -1, createdAt: -1 },
+  popular: { purchaseCount: -1, createdAt: -1 },
 };
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

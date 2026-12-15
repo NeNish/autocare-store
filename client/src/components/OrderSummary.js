@@ -72,6 +72,12 @@ export default function OrderSummary({ quote, loading, code, children, showCoupo
         <span>Delivery</span>
         <span className="tabular-nums text-frost">{shipping === 0 ? 'Free' : formatPrice(shipping)}</span>
       </div>
+      {quote.expressFee > 0 && (
+        <div className="flex justify-between text-[14px] text-mute">
+          <span>Express delivery</span>
+          <span className="tabular-nums text-frost">{formatPrice(quote.expressFee)}</span>
+        </div>
+      )}
       {quote.codFee > 0 && (
         <div className="flex justify-between text-[14px] text-mute">
           <span>Cash on delivery fee</span>

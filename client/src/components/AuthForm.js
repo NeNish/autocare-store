@@ -57,7 +57,7 @@ export default function AuthForm({ mode }) {
             <span className="accent-text">{isRegister ? 'account.' : 'back.'}</span>
           </p>
           <p className="mt-8 max-w-sm text-[15px] leading-[1.8] text-mute">
-            Track orders, check out faster and keep your bag across devices.
+            Track orders, check out faster and keep your cart across devices.
           </p>
         </div>
       </div>

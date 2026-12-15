@@ -12,6 +12,8 @@ import Cursor from '@/components/lux/Cursor';
 import Intro from '@/components/lux/Intro';
 import Assistant from '@/components/vision/Assistant';
 import CompareTray from '@/components/vision/CompareTray';
+import BottomNav from '@/components/BottomNav';
+import { WishlistProvider } from '@/context/WishlistContext';
 import { business, siteUrl } from '@/lib/business';
 
 export const metadata = {
@@ -48,6 +50,7 @@ export default function RootLayout({ children }) {
         <AuthProvider>
           <CartProvider>
             <CompareProvider>
+             <WishlistProvider>
               <Suspense fallback={<div className="fixed inset-x-0 top-0 z-40 h-20" />}>
                 <Header />
               </Suspense>
@@ -55,10 +58,16 @@ export default function RootLayout({ children }) {
                 {children}
               </main>
               <Footer />
+              {/* Room for the bottom navigation on phones and tablets */}
+              <div aria-hidden="true" className="h-[calc(4rem+env(safe-area-inset-bottom))] lg:hidden" />
               <Suspense fallback={null}>
                 <CompareTray />
               </Suspense>
               <Assistant />
+              <Suspense fallback={null}>
+                <BottomNav />
+              </Suspense>
+             </WishlistProvider>
             </CompareProvider>
           </CartProvider>
         </AuthProvider>

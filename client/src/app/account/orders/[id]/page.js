@@ -9,7 +9,7 @@ import PageShell from '@/components/lux/PageShell';
 import Price from '@/components/lux/Price';
 import { useAuth } from '@/context/AuthContext';
 import { clientApi, errorMessage } from '@/lib/api';
-import { formatDate, formatPrice } from '@/lib/format';
+import { formatDate, formatPrice, formatRange } from '@/lib/format';
 import { openCheckout } from '@/lib/razorpay';
 
 function useCountdown(until) {
@@ -139,6 +139,9 @@ function OrderDetail() {
               <div className="flex justify-between"><span>Discount{order.coupon?.code ? ` (${order.coupon.code})` : ''}</span><span className="tabular-nums text-accent-light">−{formatPrice(order.discount)}</span></div>
             )}
             <div className="flex justify-between"><span>Delivery</span><span className="tabular-nums">{order.shipping ? formatPrice(order.shipping) : 'Free'}</span></div>
+            {order.expressFee > 0 && (
+              <div className="flex justify-between"><span>Express delivery</span><span className="tabular-nums">{formatPrice(order.expressFee)}</span></div>
+            )}
             {order.codFee > 0 && (
               <div className="flex justify-between"><span>Cash on delivery fee</span><span className="tabular-nums">{formatPrice(order.codFee)}</span></div>
             )}
@@ -152,8 +155,15 @@ function OrderDetail() {
           <p className="mb-4 text-[11px] uppercase tracking-[0.3em] text-accent">Delivering to</p>
           <p className="text-frost">{a.fullName}</p>
           <p>{a.line1}</p>
+          {a.line2 && <p>{a.line2}</p>}
           <p>{a.city}, {a.state} {a.postalCode}</p>
           <p className="mt-2 text-dim">{a.phone}</p>
+          {order.estimatedDelivery?.from && !['delivered', 'cancelled'].includes(order.status) && (
+            <>
+              <p className="mb-3 mt-8 text-[11px] uppercase tracking-[0.3em] text-accent">{order.deliveryOption === 'express' ? 'Express delivery' : 'Standard delivery'}</p>
+              <p>Estimated arrival <span className="text-frost">{formatRange({ from: String(order.estimatedDelivery.from).slice(0, 10), to: String(order.estimatedDelivery.to).slice(0, 10) })}</span></p>
+            </>
+          )}
           <p className="mb-3 mt-8 text-[11px] uppercase tracking-[0.3em] text-accent">Payment</p>
           {order.payment?.status === 'paid' && (
             <p>Paid{order.payment.method ? ` by ${METHOD[order.payment.method] || order.payment.method}` : ''} on {formatDate(order.payment.paidAt)}</p>

@@ -93,6 +93,7 @@ export default function OrdersPanel() {
                         : { paid: 'Paid', refunded: 'Refunded', failed: 'Failed', unpaid: 'Unpaid' }[o.payment?.status || 'unpaid']}
                     </span>
                     {o.coupon?.code && <span className="block font-mono text-dim">{o.coupon.code} −{formatPrice(o.discount)}</span>}
+                    {o.deliveryOption === 'express' && <span className="block text-accent-light">⚡ Express</span>}
                   </td>
                   <td className="px-4 py-3"><StatusBadge status={o.status} /></td>
                   <td className="px-4 py-3">

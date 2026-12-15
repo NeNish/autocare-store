@@ -95,6 +95,8 @@ export default function ProductFilters({ categories }) {
           <option value="newest">Newest first</option>
           <option value="price_asc">Price: low to high</option>
           <option value="price_desc">Price: high to low</option>
+          <option value="rating">Top rated</option>
+          <option value="popular">Most bought</option>
           <option value="name">Name</option>
         </select>
       </div>

@@ -8,6 +8,11 @@ const ApiError = require('../utils/ApiError');
 const razorpay = require('../utils/razorpay');
 const { quote } = require('../utils/pricing');
 const { paymentWindowMin, storeName } = require('../config/env');
+const { refreshPurchaseCounts } = require('../utils/productStats');
+const { addAddress } = require('./accountController');
+
+const touchCounts = (order) =>
+  refreshPurchaseCounts(order.items.map((i) => i.product)).catch((e) => console.error('Purchase counts not updated:', e.message));
 
 const toPaise = (inr) => Math.round(inr * 100);
 
@@ -76,7 +81,13 @@ function checkoutFor(order, user) {
     currency: 'INR',
     name: storeName,
     description: `Order ${String(order._id).slice(-8).toUpperCase()}`,
-    prefill: { name: order.shippingAddress.fullName, email: user?.email, contact: order.shippingAddress.phone },
+    prefill: {
+      name: order.shippingAddress.fullName,
+      email: user?.email,
+      contact: order.shippingAddress.phone,
+      ...(order.preferredMethod && ['upi', 'card', 'netbanking', 'wallet'].includes(order.preferredMethod) ? { method: order.preferredMethod } : {}),
+    },
+    preferredMethod: order.preferredMethod,
     expiresAt: new Date(new Date(order.createdAt).getTime() + paymentWindowMin * 60 * 1000),
   };
 }
@@ -181,6 +192,7 @@ async function confirmPayment(order, paymentId) {
   }
 
   await scheduleReminder(updated).catch((err) => console.error('Reminder not scheduled:', err.message));
+  await touchCounts(updated);
   return updated;
 }
 
@@ -216,6 +228,7 @@ async function cancelOrder(order, reason) {
   await restock(claimed.items);
   await releaseCoupon(claimed);
   await Reminder.updateOne({ order: claimed._id, status: 'scheduled' }, { status: 'cancelled' });
+  await touchCounts(claimed);
   return claimed;
 }
 
@@ -227,19 +240,28 @@ function mergeLines(items) {
 
 // POST /api/orders/quote — price a cart (and an optional coupon) without reserving anything
 exports.quote = async (req, res) => {
-  const { items, couponCode, paymentMethod } = matchedData(req, { locations: ['body'] });
+  const { items, couponCode, paymentMethod, deliveryOption } = matchedData(req, { locations: ['body'] });
   const merged = mergeLines(items);
   const products = await Product.find({ _id: { $in: [...merged.keys()] }, isActive: true }).select('price').lean();
   const lines = products.map((p) => ({ price: p.price, quantity: merged.get(String(p._id)) }));
   const settings = await Settings.get();
-  const q = await quote({ lines, couponCode, userId: req.user?._id, settings, paymentMethod });
+  const q = await quote({ lines, couponCode, userId: req.user?._id, settings, paymentMethod, deliveryOption });
   res.json({ success: true, quote: { ...q, onlineAvailable: razorpay.configured() } });
 };
 
 // POST /api/orders — reserves stock and prices the order on the server.
 // Online: opens a Razorpay order for the customer to pay. Cash on delivery: confirmed straight away.
 exports.create = async (req, res) => {
-  const { items, shippingAddress, couponCode, reminderOptIn, paymentMethod = 'online' } = matchedData(req, { locations: ['body'] });
+  const {
+    items,
+    shippingAddress,
+    couponCode,
+    reminderOptIn,
+    paymentMethod = 'online',
+    deliveryOption = 'standard',
+    preferredMethod,
+    saveAddress,
+  } = matchedData(req, { locations: ['body'] });
   const cod = paymentMethod === 'cod';
   if (!cod && !razorpay.configured()) {
     throw new ApiError(503, 'Online payments are not set up yet. Please choose cash on delivery or try again later.');
@@ -251,7 +273,8 @@ exports.create = async (req, res) => {
   let order;
   try {
     const settings = await Settings.get();
-    const q = await quote({ lines: reserved, couponCode, userId: req.user._id, settings, paymentMethod });
+    const q = await quote({ lines: reserved, couponCode, userId: req.user._id, settings, paymentMethod, deliveryOption });
+    if (deliveryOption === 'express' && q.deliveryOption !== 'express') throw ApiError.badRequest('Express delivery is not available right now');
     if (couponCode && q.couponError) throw ApiError.badRequest(q.couponError);
     if (cod && !q.cod.available) throw ApiError.badRequest(q.cod.reason);
 
@@ -273,6 +296,10 @@ exports.create = async (req, res) => {
       coupon: q.coupon ? { code: q.coupon.code, kind: q.coupon.kind, value: q.coupon.value } : undefined,
       shipping: q.shipping,
       codFee: q.codFee,
+      expressFee: q.expressFee,
+      deliveryOption: q.deliveryOption,
+      estimatedDelivery: q.deliveryOption === 'express' ? q.delivery.express : q.delivery.standard,
+      preferredMethod: cod ? null : preferredMethod || null,
       total: q.total,
       paymentMethod,
       status: cod ? 'pending' : 'awaiting_payment',
@@ -280,8 +307,16 @@ exports.create = async (req, res) => {
       reminderOptIn: Boolean(reminderOptIn),
     });
 
+    if (saveAddress) {
+      const exists = (req.user.addresses || []).some(
+        (a) => a.line1 === shippingAddress.line1 && a.postalCode === shippingAddress.postalCode && a.fullName === shippingAddress.fullName
+      );
+      if (!exists) await addAddress(req.user._id, shippingAddress).catch(() => {}); // a full address book shouldn't block the order
+    }
+
     if (cod) {
       await scheduleReminder(order).catch((e) => console.error('Reminder not scheduled:', e.message));
+      await touchCounts(order);
       return res.status(201).json({ success: true, order, checkout: null });
     }
 

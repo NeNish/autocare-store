@@ -26,10 +26,10 @@ export default function AddToCartButton({ product, compact = false }) {
         type="button"
         onClick={handleAdd}
         disabled={maxMore < 1}
-        aria-label={`Add ${product.name} to bag`}
+        aria-label={`Add ${product.name} to cart`}
         className="link-tech disabled:opacity-40"
       >
-        <span aria-live="polite">{added ? 'Added ✓' : maxMore < 1 ? 'In bag' : 'Add to bag'}</span>
+        <span aria-live="polite">{added ? 'Added ✓' : maxMore < 1 ? 'In cart' : 'Add to cart'}</span>
       </button>
     );
   }
@@ -61,7 +61,7 @@ export default function AddToCartButton({ product, compact = false }) {
         </button>
       </div>
       <button type="button" onClick={handleAdd} disabled={maxMore < 1} data-magnetic="0.25" className="btn-primary h-14 min-w-52 px-9">
-        <span aria-live="polite">{added ? 'Added to bag ✓' : maxMore < 1 ? 'All in your bag' : 'Add to bag'}</span>
+        <span aria-live="polite">{added ? 'Added to cart ✓' : maxMore < 1 ? 'All in your cart' : 'Add to cart'}</span>
       </button>
     </div>
   );

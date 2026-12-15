@@ -56,7 +56,7 @@ const listProducts = [
   query('maxPrice').optional().isFloat({ min: 0 }).toFloat(),
   query('q').optional().trim().isLength({ max: 100 }),
   query('category').optional().trim().isLength({ max: 120 }),
-  query('sort').optional().isIn(['newest', 'price_asc', 'price_desc', 'name']),
+  query('sort').optional().isIn(['newest', 'price_asc', 'price_desc', 'name', 'rating', 'popular']),
 ];
 
 const cartItems = [
@@ -65,11 +65,15 @@ const cartItems = [
   body('items.*.quantity').isInt({ min: 1, max: 99 }).withMessage('Quantity must be 1-99').toInt(),
   body('couponCode').optional({ values: 'falsy' }).trim().isLength({ max: 30 }).withMessage('Invalid code'),
   body('paymentMethod').optional().isIn(['online', 'cod']).withMessage('Choose a payment method'),
+  body('deliveryOption').optional().isIn(['standard', 'express']).withMessage('Choose a delivery option'),
 ];
 const quote = cartItems;
 const createOrder = [
   ...cartItems,
   body('reminderOptIn').optional().isBoolean().toBoolean(),
+  body('preferredMethod').optional({ values: 'null' }).isIn(['upi', 'card', 'netbanking', 'wallet', 'emi', 'paylater']).withMessage('Invalid payment option'),
+  body('saveAddress').optional().isBoolean().toBoolean(),
+  body('shippingAddress.line2').optional({ values: 'falsy' }).trim().isLength({ max: 200 }),
   body('shippingAddress.fullName').trim().notEmpty().withMessage('Full name is required').isLength({ max: 100 }),
   body('shippingAddress.phone').trim().matches(/^[+\d][\d\s-]{7,15}$/).withMessage('Valid phone is required'),
   body('shippingAddress.line1').trim().notEmpty().withMessage('Address is required').isLength({ max: 200 }),
@@ -77,6 +81,30 @@ const createOrder = [
   body('shippingAddress.state').trim().notEmpty().withMessage('State is required').isLength({ max: 80 }),
   body('shippingAddress.postalCode').trim().matches(/^\d{6}$/).withMessage('PIN code must be 6 digits'),
 ];
+
+const addressFields = (prefix = '') => [
+  body(`${prefix}label`).optional({ values: 'falsy' }).trim().isLength({ max: 30 }).withMessage('Label is too long'),
+  body(`${prefix}fullName`).trim().notEmpty().withMessage('Full name is required').isLength({ max: 80 }),
+  body(`${prefix}phone`).trim().matches(/^[+\d][\d\s-]{7,15}$/).withMessage('Valid phone is required'),
+  body(`${prefix}line1`).trim().notEmpty().withMessage('Address is required').isLength({ max: 160 }),
+  body(`${prefix}line2`).optional({ values: 'falsy' }).trim().isLength({ max: 160 }),
+  body(`${prefix}city`).trim().notEmpty().withMessage('City is required').isLength({ max: 60 }),
+  body(`${prefix}state`).trim().notEmpty().withMessage('State is required').isLength({ max: 60 }),
+  body(`${prefix}postalCode`).trim().matches(/^\d{6}$/).withMessage('PIN code must be 6 digits'),
+  body(`${prefix}isDefault`).optional().isBoolean().toBoolean(),
+];
+const address = addressFields();
+
+const review = [
+  body('rating').isInt({ min: 1, max: 5 }).withMessage('Choose a rating from 1 to 5 stars').toInt(),
+  body('title').optional({ values: 'falsy' }).trim().isLength({ max: 100 }).withMessage('Title can be up to 100 characters'),
+  body('comment').optional({ values: 'falsy' }).trim().isLength({ max: 2000 }).withMessage('Review can be up to 2000 characters'),
+];
+const reviewHidden = [body('hidden').isBoolean().withMessage('hidden must be true or false').toBoolean()];
+const question = [body('text').trim().isLength({ min: 5, max: 500 }).withMessage('Question must be 5–500 characters')];
+const answer = [body('text').trim().isLength({ min: 2, max: 1000 }).withMessage('Answer must be 2–1000 characters')];
+const wishlistAdd = [body('product').isMongoId().withMessage('Invalid product')];
+const productKey = [param('idOrSlug').trim().isLength({ min: 1, max: 120 })];
 
 const verifyPayment = [
   body('razorpay_order_id').isString().trim().isLength({ min: 4, max: 60 }),
@@ -90,6 +118,18 @@ const settings = [
   body('codEnabled').optional().isBoolean().toBoolean(),
   body('codFee').optional().isFloat({ min: 0, max: 1000 }).withMessage('COD fee must be 0–1000').toFloat(),
   body('codMaxOrder').optional().isFloat({ min: 0, max: 1000000 }).withMessage('COD limit must be 0 or more').toFloat(),
+  body('dispatchDays').optional().isInt({ min: 0, max: 10 }).withMessage('Dispatch days must be 0–10').toInt(),
+  body('cutoffHour').optional().isInt({ min: 0, max: 23 }).withMessage('Cut-off hour must be 0–23').toInt(),
+  body('standardMinDays').optional().isInt({ min: 1, max: 30 }).withMessage('Standard delivery days must be 1–30').toInt(),
+  body('standardMaxDays')
+    .optional().isInt({ min: 1, max: 30 }).withMessage('Standard delivery days must be 1–30').toInt()
+    .custom((v, { req }) => req.body.standardMinDays == null || v >= Number(req.body.standardMinDays)).withMessage('Standard: latest day must be on or after the earliest'),
+  body('expressEnabled').optional().isBoolean().toBoolean(),
+  body('expressFee').optional().isFloat({ min: 0, max: 5000 }).withMessage('Express fee must be 0–5000').toFloat(),
+  body('expressMinDays').optional().isInt({ min: 0, max: 10 }).withMessage('Express delivery days must be 0–10').toInt(),
+  body('expressMaxDays')
+    .optional().isInt({ min: 0, max: 10 }).withMessage('Express delivery days must be 0–10').toInt()
+    .custom((v, { req }) => req.body.expressMinDays == null || v >= Number(req.body.expressMinDays)).withMessage('Express: latest day must be on or after the earliest'),
   body('remindersEnabled').optional().isBoolean().toBoolean(),
   body('reminderMonths').optional().isInt({ min: 1, max: 24 }).withMessage('Reminder months must be 1–24').toInt(),
 ];
@@ -171,6 +211,13 @@ module.exports = {
   createOrder,
   quote,
   verifyPayment,
+  address,
+  review,
+  reviewHidden,
+  question,
+  answer,
+  wishlistAdd,
+  productKey,
   settings,
   coupon,
   orderStatus,

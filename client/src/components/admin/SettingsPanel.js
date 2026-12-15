@@ -17,6 +17,16 @@ function Check({ ok, label, fix }) {
   );
 }
 
+const DELIVERY_NUMS = [
+  ['dispatchDays', 'Dispatch within (working days)'],
+  ['cutoffHour', 'Same-day cut-off (hour, 0–23 IST)'],
+  ['standardMinDays', 'Standard: earliest days after dispatch'],
+  ['standardMaxDays', 'Standard: latest days after dispatch'],
+  ['expressFee', 'Express fee (₹)'],
+  ['expressMinDays', 'Express: earliest days after order'],
+  ['expressMaxDays', 'Express: latest days after order'],
+];
+
 export default function SettingsPanel() {
   const [form, setForm] = useState(null);
   const [status, setStatus] = useState(null);
@@ -50,6 +60,8 @@ export default function SettingsPanel() {
           codEnabled: d.settings.codEnabled ?? true,
           codFee: String(d.settings.codFee ?? 0),
           codMaxOrder: String(d.settings.codMaxOrder ?? 0),
+          ...Object.fromEntries(DELIVERY_NUMS.map(([k]) => [k, String(d.settings[k] ?? '')])),
+          expressEnabled: d.settings.expressEnabled ?? true,
         });
         setStatus(d.status);
       })
@@ -74,6 +86,8 @@ export default function SettingsPanel() {
           codEnabled: form.codEnabled,
           codFee: Number(form.codFee),
           codMaxOrder: Number(form.codMaxOrder),
+          ...Object.fromEntries(DELIVERY_NUMS.map(([k]) => [k, Number(form[k])])),
+          expressEnabled: form.expressEnabled,
         },
       });
       setMsg('Saved. New prices apply to the next order.');
@@ -102,6 +116,33 @@ export default function SettingsPanel() {
             </div>
           </div>
           <p className="mt-3 text-sm text-mute">{preview}</p>
+        </div>
+        <div className="hairline" />
+        <div>
+          <h3 className="text-[15px] text-frost">Delivery dates &amp; express delivery</h3>
+          <p className="mt-1 text-xs text-dim">Shown to shoppers as estimated dates (working days, Sundays skipped). Set these to what your courier really achieves.</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {DELIVERY_NUMS.filter(([k]) => !k.startsWith('express')).map(([k, label]) => (
+              <div key={k}>
+                <label htmlFor={`st-${k}`} className="label">{label}</label>
+                <input id={`st-${k}`} className="input" inputMode="numeric" value={form[k]} onChange={set(k)} />
+              </div>
+            ))}
+          </div>
+          <label className="mt-5 flex items-center gap-3 text-sm text-mute">
+            <input type="checkbox" checked={form.expressEnabled} onChange={set('expressEnabled')} className="accent-[#2f8cff]" />
+            Offer express delivery at checkout
+          </label>
+          {form.expressEnabled && (
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              {DELIVERY_NUMS.filter(([k]) => k.startsWith('express')).map(([k, label]) => (
+                <div key={k}>
+                  <label htmlFor={`st-${k}`} className="label">{label}</label>
+                  <input id={`st-${k}`} className="input" inputMode="numeric" value={form[k]} onChange={set(k)} />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <div className="hairline" />
         <div>

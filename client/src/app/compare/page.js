@@ -92,7 +92,7 @@ export default function ComparePage() {
                   </tr>
                 ))}
                 <tr className="border-t border-line">
-                  <th scope="row"><span className="sr-only">Add to bag</span></th>
+                  <th scope="row"><span className="sr-only">Add to cart</span></th>
                   {shown.map((p) => (
                     <td key={p._id} className="px-3 py-6">{p.stock > 0 && <AddToCartButton product={p} compact />}</td>
                   ))}

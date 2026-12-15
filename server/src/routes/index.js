@@ -10,9 +10,14 @@ const orders = require('../controllers/orderController');
 const fitments = require('../controllers/fitmentController');
 const assistant = require('../controllers/assistantController');
 const store = require('../controllers/storeController');
+const engage = require('../controllers/engagementController');
+const account = require('../controllers/accountController');
 
 const router = express.Router();
 const adminOnly = [protect, authorize('admin')];
+// Reviews, questions and answers
+const writeLimiter = rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: 'draft-8', legacyHeaders: false });
+
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -55,6 +60,28 @@ router.get('/orders', adminOnly, orders.list);
 router.get('/orders/:id', protect, v.mongoId('id'), validate, orders.get);
 router.post('/orders/:id/cancel', protect, v.mongoId('id'), validate, orders.cancel);
 router.patch('/orders/:id/status', adminOnly, v.mongoId('id'), v.orderStatus, validate, orders.updateStatus);
+
+// Reviews and questions
+router.get('/products/:idOrSlug/reviews', optionalAuth, v.productKey, validate, engage.listReviews);
+router.post('/products/:idOrSlug/reviews', protect, writeLimiter, v.productKey, v.review, validate, engage.upsertReview);
+router.get('/products/:idOrSlug/questions', optionalAuth, v.productKey, validate, engage.listQuestions);
+router.post('/products/:idOrSlug/questions', protect, writeLimiter, v.productKey, v.question, validate, engage.ask);
+router.post('/questions/:id/answers', protect, writeLimiter, v.mongoId('id'), v.answer, validate, engage.answer);
+router.delete('/questions/:id', protect, v.mongoId('id'), validate, engage.removeQuestion);
+router.delete('/questions/:id/answers/:answerId', adminOnly, v.mongoId('id'), v.mongoId('answerId'), validate, engage.removeAnswer);
+router.get('/questions', adminOnly, engage.adminQuestions);
+router.delete('/reviews/:id', protect, v.mongoId('id'), validate, engage.removeReview);
+router.patch('/reviews/:id', adminOnly, v.mongoId('id'), v.reviewHidden, validate, engage.setReviewHidden);
+router.get('/reviews', adminOnly, engage.adminReviews);
+
+// Account: saved addresses and wishlist
+router.get('/me/addresses', protect, account.listAddresses);
+router.post('/me/addresses', protect, v.address, validate, account.createAddress);
+router.put('/me/addresses/:id', protect, v.mongoId('id'), v.address, validate, account.updateAddress);
+router.delete('/me/addresses/:id', protect, v.mongoId('id'), validate, account.removeAddress);
+router.get('/me/wishlist', protect, account.wishlist);
+router.post('/me/wishlist', protect, v.wishlistAdd, validate, account.addToWishlist);
+router.delete('/me/wishlist/:productId', protect, v.mongoId('productId'), validate, account.removeFromWishlist);
 
 // Store settings, coupons, reminders
 router.get('/settings/public', store.publicSettings);

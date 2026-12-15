@@ -2,6 +2,7 @@
 // Prices are always read from the database, never trusted from the client.
 const Coupon = require('../models/Coupon');
 const Order = require('../models/Order');
+const { estimate } = require('./delivery');
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -48,7 +49,7 @@ function codStatus(amount, settings) {
   return { available: true, reason: null };
 }
 
-async function quote({ lines, couponCode, userId, settings, paymentMethod = 'online' }) {
+async function quote({ lines, couponCode, userId, settings, paymentMethod = 'online', deliveryOption = 'standard' }) {
   const subtotal = round2(lines.reduce((s, l) => s + l.price * l.quantity, 0));
   let discount = 0;
   let coupon = null;
@@ -60,7 +61,9 @@ async function quote({ lines, couponCode, userId, settings, paymentMethod = 'onl
   }
   const afterDiscount = round2(subtotal - discount);
   const shipping = lines.length ? shippingFor(afterDiscount, settings) : 0;
-  const beforeFees = round2(afterDiscount + shipping);
+  const express = deliveryOption === 'express' && settings.expressEnabled;
+  const expressFee = express && lines.length ? settings.expressFee || 0 : 0;
+  const beforeFees = round2(afterDiscount + shipping + expressFee);
   const cod = codStatus(beforeFees, settings);
   const codFee = paymentMethod === 'cod' && cod.available ? settings.codFee || 0 : 0;
   return {
@@ -68,6 +71,12 @@ async function quote({ lines, couponCode, userId, settings, paymentMethod = 'onl
     discount,
     shipping,
     codFee,
+    expressFee,
+    deliveryOption: express ? 'express' : 'standard',
+    delivery: {
+      standard: estimate(settings, 'standard'),
+      express: settings.expressEnabled ? { ...estimate(settings, 'express'), fee: settings.expressFee || 0 } : null,
+    },
     total: round2(beforeFees + codFee),
     cod: { ...cod, fee: settings.codFee || 0 },
     coupon: coupon ? { code: coupon.code, kind: coupon.kind, value: coupon.value, description: coupon.description } : null,

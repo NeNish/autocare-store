@@ -14,7 +14,7 @@ export const POLICIES = {
         ['Delivery usually takes ', { f: 'deliveryDays', suffix: ' business days' }, ' after dispatch, depending on your location.'],
         'You can follow your order status on the Your orders page.',
       ]],
-      ['Delivery charges', [ctx.deliveryText, 'The exact charge is shown in your bag and at checkout before you pay.']],
+      ['Delivery charges', [ctx.deliveryText, 'The exact charge is shown in your cart and at checkout before you pay.']],
       ['Damaged or missing items', [
         ['If a parcel arrives damaged or an item is missing, contact us within 48 hours of delivery at ', { f: 'email' }, ' with your order number and photos, and we will put it right.'],
       ]],
@@ -66,6 +66,8 @@ export const POLICIES = {
         'Account details you give us: name, email address and a password (stored only as a secure hash).',
         'Order details: items, delivery address and phone number.',
         'Payment references from Razorpay (such as a payment ID and method). We never receive your card, UPI PIN or bank login.',
+        'Delivery addresses you save and products you add to your wishlist.',
+        'Reviews, questions and answers you post. These are public and show your first name and last initial.',
         'Messages you send to the care assistant, to answer them.',
       ]],
       ['Why we use it', ['To process and deliver orders, handle cancellations and refunds, provide customer support, prevent fraud, and send a blade replacement reminder if you asked for one.']],
@@ -74,7 +76,7 @@ export const POLICIES = {
         'If AI answers are enabled, messages to the care assistant are processed by Anthropic to generate a reply. Do not include personal details in them.',
         'We do not sell your personal data.',
       ]],
-      ['Cookies and storage', ['We use one essential cookie to keep you signed in, and your browser’s storage for your bag and comparison list. We do not use advertising cookies.']],
+      ['Cookies and storage', ['We use one essential cookie to keep you signed in, and your browser’s storage for your cart and comparison list. We do not use advertising cookies.']],
       ['Your choices', [
         ['You can cancel reminders from Your orders. To see, correct or delete your data, email ', { f: 'email' }, '.'],
       ]],

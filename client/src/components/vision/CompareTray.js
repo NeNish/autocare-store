@@ -12,7 +12,7 @@ export default function CompareTray() {
   const pathname = usePathname();
   if (!hydrated || items.length === 0 || pathname === '/compare') return null;
   return (
-    <div className="fixed inset-x-0 bottom-24 z-30 flex justify-center px-4 sm:bottom-5 sm:pr-56" role="region" aria-label="Products selected for comparison">
+    <div className="fixed inset-x-0 bottom-[calc(9.5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-4 lg:bottom-5 lg:pr-56" role="region" aria-label="Products selected for comparison">
       <div className="glass flex max-w-[760px] flex-wrap items-center gap-3 rounded-full py-2 pl-5 pr-2 animate-rise">
         <span className="hud text-accent-light">Compare {items.length}/{COMPARE_MAX}</span>
         <ul className="flex flex-wrap gap-2">

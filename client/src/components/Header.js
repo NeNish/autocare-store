@@ -6,6 +6,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import useHydrated from '@/lib/useHydrated';
+import { useWishlist } from '@/context/WishlistContext';
+import { CartIcon, HeartIcon, UserIcon } from './icons';
 
 const PRIMARY = [
   { href: '/simulator', label: 'Simulator' },
@@ -43,6 +45,8 @@ export default function Header() {
   const loading = !hydrated || auth.loading;
   const { logout } = auth;
   const count = hydrated ? cart.count : 0;
+  const wish = useWishlist();
+  const saved = hydrated ? wish.count : 0;
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -95,29 +99,41 @@ export default function Header() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-6">
-          <div className="hidden items-center gap-6 lg:flex">
-            {loading ? null : user ? (
-              <>
-                <span className="text-[11px] uppercase tracking-[0.28em] text-dim">{user.name.split(' ')[0]}</span>
-                <button onClick={handleLogout} className="text-[11px] uppercase tracking-[0.28em] text-mute transition-colors hover:text-frost">
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <NavLink href="/login">Sign in</NavLink>
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <Link
+            href={user ? '/account/wishlist' : '/login?next=/account/wishlist'}
+            aria-label={`Wishlist${saved ? `, ${saved} saved` : ''}`}
+            title="Wishlist"
+            className="relative hidden h-11 w-11 place-items-center rounded-full text-frost transition-colors hover:bg-white/5 hover:text-ice sm:grid"
+          >
+            <HeartIcon />
+            {saved > 0 && (
+              <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-rose-300 px-1 text-[9px] font-semibold text-obsidian">{saved}</span>
             )}
-          </div>
+          </Link>
           <Link
             href="/cart"
             data-magnetic="0.3"
-            aria-label={`Bag, ${count} ${count === 1 ? 'item' : 'items'}`}
-            className="relative flex h-11 items-center gap-3 rounded-full border border-line-strong px-5 text-[11px] uppercase tracking-[0.28em] text-frost transition-[border-color,transform] duration-500 hover:border-accent/70"
+            aria-label={`Cart, ${count} ${count === 1 ? 'item' : 'items'}`}
+            title="Cart"
+            className="relative grid h-11 w-11 place-items-center rounded-full border border-line-strong text-frost transition-[border-color,transform] duration-500 hover:border-accent/70"
           >
-            Bag
-            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-accent-light px-1 text-[10px] font-semibold tracking-normal text-obsidian">
+            <CartIcon />
+            <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-accent-light px-1 text-[10px] font-semibold text-obsidian">
               {count}
             </span>
+          </Link>
+          <Link
+            href={user ? '/account' : '/login?next=/account'}
+            aria-label={loading ? 'Account' : user ? `Your account, ${user.name.split(' ')[0]}` : 'Sign in'}
+            title={user ? 'Your account' : 'Sign in'}
+            className="relative grid h-11 w-11 place-items-center rounded-full border border-line-strong text-frost transition-colors duration-500 hover:border-accent/70"
+          >
+            {user ? (
+              <span aria-hidden="true" className="font-mono text-[13px] uppercase text-ice">{user.name.trim()[0]}</span>
+            ) : (
+              <UserIcon />
+            )}
           </Link>
           <button
             type="button"

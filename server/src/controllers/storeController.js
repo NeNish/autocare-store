@@ -8,6 +8,7 @@ const razorpay = require('../utils/razorpay');
 const { sendReminderEmail, emailConfigured } = require('../utils/email');
 const { cronSecret, clientUrl } = require('../config/env');
 const { releaseExpired } = require('./orderController');
+const { estimate } = require('../utils/delivery');
 
 // ---- Settings ----
 exports.publicSettings = async (_req, res) => {
@@ -23,7 +24,16 @@ exports.publicSettings = async (_req, res) => {
       codEnabled: s.codEnabled,
       codFee: s.codFee,
       codMaxOrder: s.codMaxOrder,
+      dispatchDays: s.dispatchDays,
+      cutoffHour: s.cutoffHour,
+      standardMinDays: s.standardMinDays,
+      standardMaxDays: s.standardMaxDays,
+      expressEnabled: s.expressEnabled,
+      expressFee: s.expressFee,
+      expressMinDays: s.expressMinDays,
+      expressMaxDays: s.expressMaxDays,
     },
+    delivery: { standard: estimate(s, 'standard'), express: s.expressEnabled ? estimate(s, 'express') : null },
   });
 };
 

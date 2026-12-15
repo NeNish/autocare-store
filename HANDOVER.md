@@ -109,6 +109,7 @@ Any value left empty appears as a highlighted **[to be added]** on the policy an
 | Reminders | Due and upcoming blade reminders; CSV export. |
 | Vehicle fitments | Add verified wiper sizes per vehicle; a source is required for each. |
 | Categories | Manage categories. |
+| Reviews & Q&A | Answer shoppers' questions as the seller, hide or delete reviews and questions. |
 | Store settings | Delivery fee, free-delivery threshold, cash on delivery (on/off, fee, limit), reminder months, **Update catalogue** button, and a launch checklist (payments, webhook, email, business details). |
 
 ---
@@ -118,6 +119,7 @@ Any value left empty appears as a highlighted **[to be added]** on the policy an
 - [ ] Atlas network access `0.0.0.0/0`, cluster running
 - [ ] Admin → Store settings → **Update catalogue** clicked once (adds blade sizes and the starter kit; keeps prices, stock, users and orders). This replaces running `npm run seed` by hand.
 - [ ] COD fee and limit decided (Admin → Store settings)
+- [ ] Delivery estimates and express delivery set to what the courier really achieves (Admin → Store settings: dispatch days, cut-off hour, standard and express days, express fee). The defaults (dispatch in 1 day, standard 3–7 days, express 1–2 days for ₹149, 2 pm cut-off) are placeholders.
 - [ ] Admin password changed
 - [ ] Business details set (section 3) and policy pages reviewed
 - [ ] Razorpay test order paid and refunded successfully

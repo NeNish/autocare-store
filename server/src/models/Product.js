@@ -18,6 +18,10 @@ const productSchema = new mongoose.Schema(
     connectors: [{ type: String, trim: true, maxlength: 40 }],
     // Kits (type "Kit"): a pre-packed bundle of other catalogue products, sold as its own SKU
     // with its own price and stock. The contents are shown to shoppers with the saving.
+    // Kept in step with reviews and confirmed orders (see utils/productStats.js)
+    ratingAvg: { type: Number, min: 0, max: 5, default: 0 },
+    ratingCount: { type: Number, min: 0, default: 0 },
+    purchaseCount: { type: Number, min: 0, default: 0 }, // distinct customers with a confirmed order
     kitItems: [
       {
         _id: false,
