@@ -296,3 +296,13 @@ input[type='range'].slider::-moz-range-thumb {
   }
   .intro, .grain { display: none !important; }
 }
+
+/* Printing (invoices): only the document, on white paper */
+@media print {
+  @page { margin: 16mm; }
+  header, footer, nav, .no-print, [aria-label="Bottom navigation"], [data-cursor-root],
+  [aria-label="Ask AutoCare"], [aria-label="Hide assistant"], [role="dialog"], .grain { display: none !important; }
+  html, body { background: #fff !important; width: auto !important; min-width: 0 !important; overflow: visible !important; }
+  .invoice { box-shadow: none !important; max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; border-radius: 0 !important; }
+  .container-page { padding: 0 !important; }
+}

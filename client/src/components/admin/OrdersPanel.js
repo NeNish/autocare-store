@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import SalesChart from './SalesChart';
 import { useEffect, useState } from 'react';
 import { clientApi, errorMessage } from '@/lib/api';
 import { formatDate, formatPrice, ORDER_STATUSES, STATUS_LABELS } from '@/lib/format';
@@ -49,12 +50,15 @@ export default function OrdersPanel() {
         <Stat label="Average order · discounts" value={`${formatPrice(aov)}`} sub={`${formatPrice(discounts)} in promo discounts · ${formatPrice(codDue)} COD to collect`} />
       </div>
 
+      <SalesChart />
+
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="status-filter" className="text-sm text-mute">Show</label>
         <select id="status-filter" className="input w-44" value={filter} onChange={(e) => setFilter(e.target.value)}>
           <option value="">All statuses</option>
           {['awaiting_payment', ...ORDER_STATUSES].map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
         </select>
+        <a href="/api/admin/orders.csv" download className="btn-secondary ml-auto h-10 px-5">Export orders (CSV)</a>
       </div>
       {error && <p className="text-sm text-rose-200">{error}</p>}
 
@@ -79,6 +83,7 @@ export default function OrdersPanel() {
                 <tr key={o._id}>
                   <td className="px-4 py-3 font-mono">
                     <Link href={`/account/orders/${o._id}`} className="text-accent hover:underline">#{o._id.slice(-8).toUpperCase()}</Link>
+                    <Link href={`/account/orders/${o._id}/invoice`} className="block text-xs text-dim hover:text-ice">Invoice</Link>
                   </td>
                   <td className="px-4 py-3">
                     {o.user?.name}

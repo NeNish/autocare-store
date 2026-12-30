@@ -11,9 +11,10 @@ import CouponsPanel from '@/components/admin/CouponsPanel';
 import RemindersPanel from '@/components/admin/RemindersPanel';
 import SettingsPanel from '@/components/admin/SettingsPanel';
 import FeedbackPanel from '@/components/admin/FeedbackPanel';
+import CustomersPanel from '@/components/admin/CustomersPanel';
 import { clientApi } from '@/lib/api';
 
-const TABS = ['Orders', 'Products', 'Reviews & Q&A', 'Promo codes', 'Reminders', 'Vehicle fitments', 'Categories', 'Store settings'];
+const TABS = ['Orders', 'Customers', 'Products', 'Reviews & Q&A', 'Promo codes', 'Reminders', 'Vehicle fitments', 'Categories', 'Store settings'];
 
 function Dashboard() {
   const [tab, setTab] = useState('Orders');
@@ -47,6 +48,7 @@ function Dashboard() {
       {tab === 'Products' && <ProductsPanel categories={categories} />}
       {tab === 'Vehicle fitments' && <FitmentsPanel />}
       {tab === 'Categories' && <CategoriesPanel categories={categories} onChange={loadCategories} />}
+      {tab === 'Customers' && <CustomersPanel />}
       {tab === 'Reviews & Q&A' && <FeedbackPanel />}
       {tab === 'Promo codes' && <CouponsPanel />}
       {tab === 'Reminders' && <RemindersPanel />}

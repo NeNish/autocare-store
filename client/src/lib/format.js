@@ -12,7 +12,7 @@ export const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 
 
 export const STATUS_LABELS = {
   awaiting_payment: 'Awaiting payment',
-  pending: 'Paid',
+  pending: 'Confirmed',
   processing: 'Packing',
   shipped: 'Shipped',
   delivered: 'Delivered',

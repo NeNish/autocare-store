@@ -12,6 +12,7 @@ const assistant = require('../controllers/assistantController');
 const store = require('../controllers/storeController');
 const engage = require('../controllers/engagementController');
 const account = require('../controllers/accountController');
+const adminReports = require('../controllers/adminController');
 
 const router = express.Router();
 const adminOnly = [protect, authorize('admin')];
@@ -73,6 +74,12 @@ router.get('/questions', adminOnly, engage.adminQuestions);
 router.delete('/reviews/:id', protect, v.mongoId('id'), validate, engage.removeReview);
 router.patch('/reviews/:id', adminOnly, v.mongoId('id'), v.reviewHidden, validate, engage.setReviewHidden);
 router.get('/reviews', adminOnly, engage.adminReviews);
+
+// Admin reports
+router.get('/admin/customers', adminOnly, adminReports.customers);
+router.get('/admin/customers/:id/orders', adminOnly, v.mongoId('id'), validate, adminReports.customerOrders);
+router.get('/admin/stats', adminOnly, adminReports.stats);
+router.get('/admin/orders.csv', adminOnly, adminReports.ordersCsv);
 
 // Account: saved addresses and wishlist
 router.get('/me/addresses', protect, account.listAddresses);

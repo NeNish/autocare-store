@@ -44,6 +44,7 @@ Built on the team's standard stack:
 - Orders: list, filter by status, update status, and see revenue and open-order stats
 - Products: create, edit, hide from the store, delete, and see low-stock highlighting
 - Categories: create, edit, and delete (blocked while a category still has products)
+- Customers tab (search, order history, amount paid, repeat customers), sales chart and best sellers, order export to CSV, printable invoices
 - Promo codes, blade reminders (CSV export), store settings (delivery fee, threshold, reminder months) with a launch checklist
 - Orders show payment status, promo used, revenue and average order value; cancelling a paid order refunds it
 - Vehicle fitments: add, edit and delete vehicle wiper-size records; every record requires a verification source
@@ -175,6 +176,9 @@ All responses are JSON. Errors look like `{ "success": false, "message": "...", 
 | GET/PATCH/DELETE | `/api/reviews`, `/api/questions` | Admin | Moderate reviews and questions |
 | GET/POST/PUT/DELETE | `/api/me/addresses[/:id]` | Customer | Saved delivery addresses (max 10) |
 | GET/POST/DELETE | `/api/me/wishlist[/:productId]` | Customer | Wishlist / save for later |
+| GET    | `/api/admin/customers`      | Admin    | Customers with orders, amount paid and last order (`?q=` to search) |
+| GET    | `/api/admin/stats?days=30`  | Admin    | Money collected per day and best sellers |
+| GET    | `/api/admin/orders.csv`     | Admin    | All orders as a spreadsheet |
 | POST   | `/api/catalogue/sync`       | Admin    | Adds missing standard products and kits, fills blade sizes (keeps prices and stock) |
 | GET    | `/api/cron/daily`           | Cron     | `Authorization: Bearer CRON_SECRET`: releases unpaid orders, sends due reminders |
 | GET    | `/api/fitments/makes`       | Public   | Makes with verified records                                             |

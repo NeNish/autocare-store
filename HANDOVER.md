@@ -103,7 +103,8 @@ Any value left empty appears as a highlighted **[to be added]** on the policy an
 
 | Tab | Use it to |
 |---|---|
-| Orders | See payment status (Paid / Refunded / Unpaid), the promo used, revenue and average order value. Move orders Paid → Packing → Shipped → Delivered. Cancelling a paid order refunds it. |
+| Customers | Search customers and see each one's orders, amount paid and last order. |
+| Orders | See payment status (Paid / Refunded / Unpaid), the promo used, revenue and average order value. See money collected per day and best sellers, export all orders to a spreadsheet (CSV), and open a printable invoice for any order. Move orders Confirmed → Packing → Shipped → Delivered. Cancelling a paid order refunds it. |
 | Products | Add or edit products, prices, stock and photo URLs; set blade lengths and connectors for wiper blades; build **Kits** (type "Kit" → choose contents). |
 | Promo codes | Create codes for launches, festivals or win-backs. |
 | Reminders | Due and upcoming blade reminders; CSV export. |

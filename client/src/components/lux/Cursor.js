@@ -76,7 +76,7 @@ export default function Cursor() {
   }, []);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[90] hidden [@media(pointer:fine)]:block">
+    <div aria-hidden="true" className="no-print pointer-events-none fixed inset-0 z-[90] hidden [@media(pointer:fine)]:block">
       <div
         ref={ring}
         data-state="idle"

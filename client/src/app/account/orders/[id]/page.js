@@ -116,6 +116,9 @@ function OrderDetail() {
           <p className="mt-1 text-[14px] text-mute">Placed on {formatDate(order.createdAt)}</p>
         </div>
         <StatusBadge status={order.status} />
+        {order.status !== 'awaiting_payment' && (
+          <Link href={`/account/orders/${id}/invoice`} className="btn-secondary h-11">Invoice</Link>
+        )}
         {isOwner && ['awaiting_payment', 'pending'].includes(order.status) && (
           <button onClick={cancel} disabled={Boolean(busy)} className="btn-danger h-11">
             {busy === 'cancel' ? 'Cancelling…' : 'Cancel order'}
